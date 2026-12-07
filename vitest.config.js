@@ -11,6 +11,8 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
+  // React 17+ automatic JSX runtime, same as the app build (no React import needed)
+  esbuild: { jsx: 'automatic' },
   test: {
     environment: 'node',
     globals: true,

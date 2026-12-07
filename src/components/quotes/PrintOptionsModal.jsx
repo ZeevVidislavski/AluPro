@@ -1,6 +1,9 @@
 import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import { DEFAULT_PRINT_OPTIONS } from "@/lib/printOptions";
 import { Printer, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CompanyHeaderService } from "@/services";
@@ -27,13 +30,27 @@ function HeaderThumbnail({ path }) {
   return <img src={url} alt="" className="h-10 w-auto object-contain rounded" />;
 }
 
-export default function SelectHeaderModal({ open, onClose, headers, onConfirm }) {
+const OPTIONS = [
+  { key: "prices", label: "מחירים" },
+  { key: "details", label: "פרטים טכניים" },
+  { key: "sketch", label: "שרטוט" },
+];
+
+// One print dialog: what to include (prices / details / sketch) and which
+// company header to use. The totals with VAT are always printed.
+export default function PrintOptionsModal({ open, onClose, headers = [], onConfirm }) {
   const defaultHeader = headers.find(h => h.is_default);
   const [selectedId, setSelectedId] = useState(defaultHeader?.id || null);
+  const [options, setOptions] = useState(DEFAULT_PRINT_OPTIONS);
+
+  // headers load asynchronously — pick the default once it arrives
+  useEffect(() => {
+    if (defaultHeader && selectedId === null) setSelectedId(defaultHeader.id);
+  }, [defaultHeader?.id]);
 
   const handleConfirm = () => {
     const selected = headers.find(h => h.id === selectedId) || null;
-    onConfirm(selected);
+    onConfirm(selected, options);
   };
 
   return (
@@ -42,11 +59,29 @@ export default function SelectHeaderModal({ open, onClose, headers, onConfirm })
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Printer className="w-5 h-5 text-primary" />
-            בחר כותרת להדפסה
+            הדפסה
           </DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-2 max-h-72 overflow-y-auto">
+        <div className="space-y-2">
+          <p className="text-sm font-medium text-foreground">מה להציג</p>
+          <div className="flex flex-wrap gap-x-6 gap-y-2">
+            {OPTIONS.map(o => (
+              <div key={o.key} className="flex items-center gap-2">
+                <Checkbox
+                  id={`print-${o.key}`}
+                  checked={options[o.key]}
+                  onCheckedChange={(v) => setOptions(prev => ({ ...prev, [o.key]: v === true }))}
+                />
+                <Label htmlFor={`print-${o.key}`} className="cursor-pointer">{o.label}</Label>
+              </div>
+            ))}
+          </div>
+          <p className="text-xs text-muted-foreground">שורת הסיכום כולל מע"מ מודפסת תמיד.</p>
+        </div>
+
+        {headers.length > 0 && <p className="text-sm font-medium text-foreground pt-2">כותרת</p>}
+        {headers.length > 0 && <div className="space-y-2 max-h-72 overflow-y-auto">
           <button
             onClick={() => setSelectedId(null)}
             className={cn(
@@ -78,7 +113,7 @@ export default function SelectHeaderModal({ open, onClose, headers, onConfirm })
               {h.is_default && <span className="mr-auto text-xs text-primary/80">ברירת מחדל</span>}
             </button>
           ))}
-        </div>
+        </div>}
 
         <div className="flex gap-2 pt-1">
           <Button className="flex-1 bg-primary hover:bg-primary-hover" onClick={handleConfirm}>
