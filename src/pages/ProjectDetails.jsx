@@ -1259,7 +1259,11 @@ function QuotesSection({ quotes, projectId, projectName, customerName, projectSt
                   {statusLabels[quote.status]}
                 </span>
               </div>
-              <p className="text-sm text-muted-foreground">{formatCurrency(quote.amount)}</p>
+              <p className="text-sm text-muted-foreground">
+                {quote.total_with_vat
+                  ? `${formatCurrency(quote.total_with_vat)} כולל מע"מ`
+                  : formatCurrency(quote.amount)}
+              </p>
               {quote.changes_description && <p className="text-sm text-muted-foreground">{quote.changes_description}</p>}
             </div>
             <div className="flex items-center gap-2">
