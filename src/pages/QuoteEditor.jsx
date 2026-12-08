@@ -192,8 +192,30 @@ export default function QuoteEditor() {
     if (!el) return;
     setFocusItemKey(null);
     const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
-    el.querySelector("input, textarea, select")?.focus({ preventScroll: true });
+    const inView = () => {
+      const r = el.getBoundingClientRect();
+      return r.top >= 0 && r.top < window.innerHeight - 40;
+    };
+    // Wait a frame so the new card is laid out, then scroll smoothly.
+    requestAnimationFrame(() => {
+      if (!el.isConnected) return;
+      // Long quotes: jump most of the way instantly so the smooth part is
+      // short and quick, instead of a slow scroll across the whole page.
+      const r = el.getBoundingClientRect();
+      const far = window.innerHeight * 1.5;
+      if (!reduceMotion && Math.abs(r.top) > far) {
+        window.scrollBy({ top: r.top - Math.sign(r.top) * far, behavior: "auto" });
+      }
+      el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+      el.querySelector("input, textarea, select")?.focus({ preventScroll: true });
+    });
+    // On long quotes a smooth scroll can stop short (layout shifts while it
+    // runs). Check again shortly after and finish the jump if needed.
+    // (No cleanup: clearing focusItemKey re-runs this effect, which must not
+    // cancel the pending checks; isConnected guards against unmount.)
+    [700, 1400].forEach(ms => setTimeout(() => {
+      if (el.isConnected && !inView()) el.scrollIntoView({ behavior: "auto", block: "center" });
+    }, ms));
   }, [focusItemKey, items]);
 
   const updateItem = (key, changes) => {
