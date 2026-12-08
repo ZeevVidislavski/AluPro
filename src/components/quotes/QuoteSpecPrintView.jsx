@@ -71,9 +71,14 @@ export default function QuoteSpecPrintView({ quote, items = [], componentsMap = 
             return (
               <tr key={getKey(item) || idx}>
                 <td style={{ ...cell, textAlign: "center" }}>
-                  <div style={{ fontSize: "22px", fontWeight: "bold" }}>{String(idx + 1).padStart(2, "0")}</div>
-                  <div style={{ display: "inline-block", background: "#0f172a", color: "#fff", borderRadius: "4px", padding: "0 10px", height: "22px", lineHeight: "20px", fontWeight: "bold", margin: "4px 0" }}>{qty} יח'</div>
-                  {item.location && <div style={{ color: "#64748b", fontSize: "11px" }}>{item.location}</div>}
+                  {/* Flex centering (not line-height) so the number and the
+                      quantity badge text stay centered in the PDF whatever
+                      font metrics the user's machine has. */}
+                  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "4px" }}>
+                    <div style={{ fontSize: "22px", fontWeight: "bold", lineHeight: "1.2" }}>{String(idx + 1).padStart(2, "0")}</div>
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", background: "#0f172a", color: "#fff", borderRadius: "4px", padding: "0 10px", height: "22px", lineHeight: "22px", fontWeight: "bold" }}>{qty} יח'</div>
+                    {item.location && <div style={{ color: "#64748b", fontSize: "11px" }}>{item.location}</div>}
+                  </div>
                 </td>
                 {showSketch && <td style={{ ...cell, textAlign: "center" }}>
                   <div style={{ display: "flex", justifyContent: "center" }}>
