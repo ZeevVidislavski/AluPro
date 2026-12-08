@@ -123,6 +123,7 @@ export default function QuoteEditor() {
     refetchOnMount: "always"
   });
   const hydratedComps = useRef(false);
+  const [focusItemKey, setFocusItemKey] = useState(null);
 
   // Populate local state from DB — only on initial load (when no local items exist yet)
   useEffect(() => {
@@ -181,7 +182,19 @@ export default function QuoteEditor() {
     setItems(prev => [...prev, newItem]);
     setComponentsMap(prev => ({ ...prev, [tempId]: [] }));
     setExpandedItems(prev => ({ ...prev, [tempId]: true }));
+    setFocusItemKey(tempId);
   };
+
+  // After adding an item, bring it into view and focus its first field.
+  useEffect(() => {
+    if (!focusItemKey) return;
+    const el = document.querySelector(`[data-item-key="${focusItemKey}"]`);
+    if (!el) return;
+    setFocusItemKey(null);
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+    el.querySelector("input, textarea, select")?.focus({ preventScroll: true });
+  }, [focusItemKey, items]);
 
   const updateItem = (key, changes) => {
     markDirty();
@@ -630,6 +643,7 @@ export default function QuoteEditor() {
                           <div
                             ref={dragProvided.innerRef}
                             {...dragProvided.draggableProps}
+                            data-item-key={dragId}
                             className={snapshot.isDragging ? "shadow-lg" : ""}
                           >
                             <div className="flex items-start gap-2">
