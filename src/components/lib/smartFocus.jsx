@@ -56,8 +56,8 @@ export function generateSmartFocusTasks(projects, { allQuotes, allPayments, allO
     const alertBonus = hasCritical ? 15 : hasHigh ? 10 : 0;
 
     // ── TASK 1: Collection ──
-    if (financials.balance_to_collect > 0 && financials.total_sale > 0) {
-      const collectionRatio = financials.balance_to_collect / financials.total_sale;
+    if (financials.balance_to_collect > 0 && financials.total_sale_with_vat > 0) {
+      const collectionRatio = financials.balance_to_collect / financials.total_sale_with_vat;
       let score = 0;
 
       // Money weight (0-40)
@@ -176,7 +176,7 @@ export function generateSmartFocusTasks(projects, { allQuotes, allPayments, allO
 
       // Has outstanding collection = more urgent
       if (financials.balance_to_collect > 0) {
-        score += Math.min((financials.balance_to_collect / (financials.total_sale || 1)) * 20, 20);
+        score += Math.min((financials.balance_to_collect / (financials.total_sale_with_vat || 1)) * 20, 20);
       }
 
       score += alertBonus;

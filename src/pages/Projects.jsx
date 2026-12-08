@@ -280,8 +280,8 @@ export default function Projects() {
 
                 <div className="pt-4 border-t border-border grid grid-cols-2 gap-4">
                   <div>
-                    <p className="text-xs text-muted-foreground mb-1">סכום הצעה</p>
-                    <p className="font-semibold text-foreground">{formatCurrency(financials.total_sale)}</p>
+                    <p className="text-xs text-muted-foreground mb-1">סכום הצעה (כולל מע״מ)</p>
+                    <p className="font-semibold text-foreground">{formatCurrency(financials.total_sale_with_vat)}</p>
                   </div>
                   <div>
                     <p className="text-xs text-muted-foreground mb-1">יתרה לגבייה</p>

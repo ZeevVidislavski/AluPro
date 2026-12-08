@@ -31,4 +31,13 @@ describe("calculateProjectFinancials — VAT totals", () => {
     const fin = calculateProjectFinancials("p1", { allQuotes: [] });
     expect(fin.total_sale_with_vat).toBe(0);
   });
+
+  it("measures the balance to collect against the VAT-inclusive total", () => {
+    const fin = calculateProjectFinancials("p1", {
+      allQuotes: [q({ addition_number: 0, amount: 1000, total_with_vat: 1180 })],
+      allPayments: [{ project_id: "p1", amount: 1000 }],
+    });
+    expect(fin.balance_to_collect).toBe(180);
+    expect(fin.gross_profit).toBe(1000);
+  });
 });
