@@ -126,3 +126,10 @@
     @apply bg-background text-foreground font-sans;
   }
 }
+/* html2canvas (quote PDFs) measures each font's baseline with a hidden 1×1
+   <img> appended to <body>. Tailwind preflight makes every img display:block,
+   which breaks that measurement and shifts all PDF text downwards. Give the
+   measuring image back its default inline display. */
+body > div > img[width="1"][height="1"] {
+  display: inline;
+}
