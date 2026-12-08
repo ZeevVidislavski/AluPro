@@ -2,6 +2,7 @@ import { format } from "date-fns";
 import { formatCurrency as fmt } from "@/lib/format";
 import { he } from "date-fns/locale";
 import { calcItemTotal } from "@/lib/quoteCalculations";
+import QuoteTotalsPrint from "./QuoteTotalsPrint";
 
 export default function QuotePrintView({ quote, items = [], componentsMap = {}, quoteForm, totals, project, companyHeader }) {
   const getKey = (item) => item.id || item._tempId;
@@ -105,28 +106,7 @@ export default function QuotePrintView({ quote, items = [], componentsMap = {}, 
       </table>
 
       {/* Totals */}
-      <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: "32px" }}>
-        <div style={{ width: "280px" }}>
-          {(quoteForm.discount_percent > 0) && (
-            <div style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", borderBottom: "1px solid #e2e8f0", fontSize: "13px" }}>
-              <span style={{ color: "#64748b" }}>הנחה {quoteForm.discount_percent}%</span>
-              <span>-{fmt(totals.linesTotal - totals.subtotal)}</span>
-            </div>
-          )}
-          <div style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", borderBottom: "1px solid #e2e8f0", fontSize: "13px" }}>
-            <span style={{ color: "#64748b" }}>סכום לפני מע"מ</span>
-            <span>{fmt(totals.subtotal)}</span>
-          </div>
-          <div style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", borderBottom: "1px solid #e2e8f0", fontSize: "13px" }}>
-            <span style={{ color: "#64748b" }}>מע"מ {quoteForm.vat_percent}%</span>
-            <span>{fmt(totals.vatAmount)}</span>
-          </div>
-          <div style={{ display: "flex", justifyContent: "space-between", padding: "12px", background: "#2563eb", color: "#fff", borderRadius: "8px", marginTop: "4px" }}>
-            <span style={{ fontWeight: "bold", fontSize: "16px" }}>סה"כ לתשלום</span>
-            <span style={{ fontWeight: "bold", fontSize: "16px" }}>{fmt(totals.totalWithVat)}</span>
-          </div>
-        </div>
-      </div>
+      <QuoteTotalsPrint quoteForm={quoteForm} totals={totals} />
 
       {/* Notes */}
       {quoteForm.notes && (

@@ -4,6 +4,7 @@ import { formatCurrency as fmt } from "@/lib/format";
 import { calcItemTotal } from "@/lib/quoteCalculations";
 import { itemAreaSqm, openingLabel, resolveSpec } from "@/lib/quoteSpec";
 import WindowSketch from "./WindowSketch";
+import QuoteTotalsPrint from "./QuoteTotalsPrint";
 
 const cell = { border: "1px solid #cbd5e1", padding: "8px 10px", verticalAlign: "middle" };
 const lbl = { fontWeight: "bold" };
@@ -17,18 +18,24 @@ function SpecLine({ label, value }) {
   );
 }
 
-// "מפרט טכני ודגמים משורטטים". showPrices=true → contractor version (unit
-// price + line total per row); false → customer version, same layout, no prices.
-export default function QuoteSpecPrintView({ quote, items = [], componentsMap = {}, quoteForm, project, companyHeader, showPrices }) {
+// Spec print layout. Each section is chosen in the print dialog:
+// showPrices → unit price + line total per row, showDetails → technical spec
+// lines, showSketch → the sketch column. Dimensions and the totals block
+// (with VAT) are always printed.
+export default function QuoteSpecPrintView({ quote, items = [], componentsMap = {}, quoteForm, totals, project, companyHeader, showPrices, showDetails = true, showSketch = true }) {
   const getKey = (item) => item.id || item._tempId;
   const dateStr = quoteForm?.quote_date ? format(new Date(quoteForm.quote_date), "dd/MM/yyyy", { locale: he }) : "";
   const color = project?.aluminum_color;
+  const title = showDetails && showSketch ? "מפרט טכני ודגמים משורטטים"
+    : showSketch ? "דגמים משורטטים"
+    : showDetails ? "מפרט טכני"
+    : "הצעת מחיר";
 
   return (
     <div dir="rtl" style={{ fontFamily: "Arial, sans-serif", width: "794px", boxSizing: "border-box", background: "#fff", padding: "32px 28px", color: "#1e293b", fontSize: "12px", lineHeight: "1.5" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "2px solid #1e293b", paddingBottom: "10px", marginBottom: "14px" }}>
         <div>
-          <div style={{ fontSize: "18px", fontWeight: "bold" }}>מפרט טכני ודגמים משורטטים – פרויקט {quote?.project_name || ""}</div>
+          <div style={{ fontSize: "18px", fontWeight: "bold" }}>{title} – פרויקט {quote?.project_name || ""}</div>
           <div style={{ color: "#475569", marginTop: "4px" }}>
             תאריך: {dateStr}
             {color ? ` | צבע מובילי: ${color}` : ""}
@@ -48,8 +55,8 @@ export default function QuoteSpecPrintView({ quote, items = [], componentsMap = 
         <thead>
           <tr style={{ background: "#eef2f7" }}>
             <th style={{ ...cell, width: "13%", textAlign: "center" }}>דגם / כמות</th>
-            <th style={{ ...cell, width: "30%", textAlign: "center" }}>דגם משורטט (יחסי למידות) ומיקום</th>
-            <th style={{ ...cell, textAlign: "center" }}>מידות ומפרט טכני מלא</th>
+            {showSketch && <th style={{ ...cell, width: "30%", textAlign: "center" }}>דגם משורטט (יחסי למידות) ומיקום</th>}
+            <th style={{ ...cell, textAlign: "center" }}>{showDetails ? "מידות ומפרט טכני מלא" : "תיאור ומידות"}</th>
           </tr>
         </thead>
         <tbody>
@@ -68,22 +75,29 @@ export default function QuoteSpecPrintView({ quote, items = [], componentsMap = 
                   <div style={{ display: "inline-block", background: "#0f172a", color: "#fff", borderRadius: "4px", padding: "0 10px", height: "22px", lineHeight: "20px", fontWeight: "bold", margin: "4px 0" }}>{qty} יח'</div>
                   {item.location && <div style={{ color: "#64748b", fontSize: "11px" }}>{item.location}</div>}
                 </td>
-                <td style={{ ...cell, textAlign: "center" }}>
+                {showSketch && <td style={{ ...cell, textAlign: "center" }}>
                   <div style={{ display: "flex", justifyContent: "center" }}>
                     <WindowSketch type={item.opening_type} widthCm={item.width_cm} heightCm={item.height_cm} />
                   </div>
                   <div style={{ fontWeight: "bold", fontSize: "13px", marginTop: "4px" }}>{item.location || openingLabel(item.opening_type)}</div>
                   <div style={{ color: "#64748b", fontSize: "10px" }}>{caption}</div>
-                </td>
+                </td>}
                 <td style={cell}>
+                  {!showSketch && item.description && (
+                    <div style={{ fontWeight: "bold", marginBottom: "6px" }}>{item.description}</div>
+                  )}
                   <div style={{ background: "#eef2f7", padding: "0 8px", height: "24px", lineHeight: "22px", marginBottom: "8px", borderRadius: "3px" }}>
                     גובה: <b>{item.height_cm || 0}</b> ס"מ &nbsp;|&nbsp; רוחב: <b>{item.width_cm || 0}</b> ס"מ &nbsp;|&nbsp; שטח ליח': <b>{itemAreaSqm(item).toFixed(2)}</b> מ"ר
                   </div>
-                  <SpecLine label="סדרת פרופילים" value={spec.profile_series} />
-                  <SpecLine label="צבע אלומיניום" value={color} />
-                  <SpecLine label="סוג מערכת" value={system} />
-                  <SpecLine label="זיגוג" value={spec.glazing} />
-                  <SpecLine label="תריס / רשת" value={spec.shading} />
+                  {showDetails && (
+                    <>
+                      <SpecLine label="סדרת פרופילים" value={spec.profile_series} />
+                      <SpecLine label="צבע אלומיניום" value={color} />
+                      <SpecLine label="סוג מערכת" value={system} />
+                      <SpecLine label="זיגוג" value={spec.glazing} />
+                      <SpecLine label="תריס / רשת" value={spec.shading} />
+                    </>
+                  )}
                   {showPrices && (
                     <div style={{ background: "#eef2f7", padding: "0 8px", height: "24px", lineHeight: "22px", marginTop: "8px", borderRadius: "3px", fontWeight: "bold" }}>
                       מחיר ליחידה: {fmt(unit)} &nbsp;|&nbsp; סה"כ שורה: {fmt(line)}
@@ -95,6 +109,12 @@ export default function QuoteSpecPrintView({ quote, items = [], componentsMap = 
           })}
         </tbody>
       </table>
+
+      {totals && (
+        <div style={{ marginTop: "16px" }}>
+          <QuoteTotalsPrint quoteForm={quoteForm} totals={totals} />
+        </div>
+      )}
     </div>
   );
 }
