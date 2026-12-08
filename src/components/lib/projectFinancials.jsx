@@ -33,6 +33,14 @@ export function calculateProjectFinancials(projectId, { allQuotes = [], allPayme
   // Total sale = initial + additions
   const total_sale = initial_quote + additions_total;
 
+  // Same amounts including VAT, for display only. Profit and the other
+  // calculations below stay on the pre-VAT amounts. A quote without a saved
+  // total_with_vat (e.g. an old manually entered quote) falls back to amount.
+  const withVat = (q) => q?.total_with_vat || q?.amount || 0;
+  const initial_quote_with_vat = initialQuote ? withVat(initialQuote) : 0;
+  const additions_total_with_vat = additions.reduce((sum, q) => sum + withVat(q), 0);
+  const total_sale_with_vat = initial_quote_with_vat + additions_total_with_vat;
+
   // === PAYMENT CALCULATIONS ===
   const total_received = projectPayments.reduce((sum, p) => sum + (p.amount || 0), 0);
   const balance_to_collect = total_sale - total_received;
@@ -58,6 +66,9 @@ export function calculateProjectFinancials(projectId, { allQuotes = [], allPayme
     additions_total,
     additions_count: additions.length,
     total_sale,
+    initial_quote_with_vat,
+    additions_total_with_vat,
+    total_sale_with_vat,
     hasApprovedQuote,
     
     // Payments

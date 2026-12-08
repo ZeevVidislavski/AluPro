@@ -248,10 +248,10 @@ export default function ProjectDetails() {
   
   // Destructure for easier access
   const {
-    initial_quote,
-    additions_total,
     additions_count,
-    total_sale,
+    initial_quote_with_vat,
+    additions_total_with_vat,
+    total_sale_with_vat,
     total_received,
     balance_to_collect,
     total_costs,
@@ -344,8 +344,8 @@ export default function ProjectDetails() {
         {/* Summary Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="bg-card rounded-xl border shadow-sm p-5">
-            <p className="text-sm text-muted-foreground mb-1">סכום הצעה</p>
-            <p className="text-2xl font-bold tabular-nums text-foreground">{formatCurrency(total_sale)}</p>
+            <p className="text-sm text-muted-foreground mb-1">סכום הצעה (כולל מע״מ)</p>
+            <p className="text-2xl font-bold tabular-nums text-foreground">{formatCurrency(total_sale_with_vat)}</p>
           </div>
           <div className="bg-card rounded-xl border shadow-sm p-5">
             <p className="text-sm text-muted-foreground mb-1">סה״כ התקבל</p>
@@ -591,17 +591,17 @@ export default function ProjectDetails() {
             {/* Financial summary — read-only, derived from approved quotes */}
             <div className="grid grid-cols-3 gap-3 rounded-xl bg-background border border-border p-4">
               <div>
-                <p className="text-xs text-muted-foreground mb-1">הצעה ראשונית מאושרת</p>
-                <p className="text-lg font-semibold text-foreground">{formatCurrency(initial_quote)}</p>
+                <p className="text-xs text-muted-foreground mb-1">הצעה ראשונית מאושרת (כולל מע״מ)</p>
+                <p className="text-lg font-semibold text-foreground">{formatCurrency(initial_quote_with_vat)}</p>
               </div>
               <div>
-                <p className="text-xs text-muted-foreground mb-1">תוספות מאושרות</p>
-                <p className="text-lg font-semibold text-foreground">{formatCurrency(additions_total)}</p>
+                <p className="text-xs text-muted-foreground mb-1">תוספות מאושרות (כולל מע״מ)</p>
+                <p className="text-lg font-semibold text-foreground">{formatCurrency(additions_total_with_vat)}</p>
                 <p className="text-xs text-muted-foreground">{additions_count} תוספות</p>
               </div>
               <div>
-                <p className="text-xs text-muted-foreground mb-1">סה״כ מכירה</p>
-                <p className="text-lg font-bold text-primary">{formatCurrency(total_sale)}</p>
+                <p className="text-xs text-muted-foreground mb-1">סה״כ מכירה (כולל מע״מ)</p>
+                <p className="text-lg font-bold text-primary">{formatCurrency(total_sale_with_vat)}</p>
               </div>
             </div>
 
